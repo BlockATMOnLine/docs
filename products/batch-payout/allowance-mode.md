@@ -110,20 +110,18 @@ const available = allowance.lt(balance) ? allowance : balance;
 ```json
 POST /order/api/v2/payout/order
 {
-  "contractId": "Contract ID",
-  "orderNo": "Merchant order number",
-  "recipient": "User wallet address",
-  "amount": "100",
+  "custNo": "Customer ID",
+  "bizOrderNo": "Business order number",
+  "toAddress": "User wallet address",
+  "amount": 100,
   "symbol": "USDT",
-  "payoutType": 2,
-  "fromAddress": "Authorization address"
+  "authorizerAddress": "Authorization address"
 }
 ```
 
-| Field       | Description                                          |
-| ----------- | ---------------------------------------------------- |
-| payoutType  | 2 = Allowance Payment                                |
-| fromAddress | Authorization address (selected from on-chain query) |
+| Field              | Description                                          |
+| ------------------ | ---------------------------------------------------- |
+| authorizerAddress  | Authorization address (selected from on-chain query) |
 
 ## Payment Method Selection
 

@@ -43,7 +43,7 @@ sequenceDiagram
 | Content-Type | Content type | application/json |
 | BlockATM-Signature-V2 | HMAC-SHA256 signature | c3109d97... |
 | BlockATM-Request-Time | Unix timestamp (milliseconds) | 1743060268000 |
-| BlockATM-Event | Event type | payment / payout |
+| BlockATM-Event | Event type | Payment / Payout |
 
 ### Request Format
 
@@ -67,8 +67,10 @@ BlockATM-Event: Payment
 
 | Event | Description | Documentation |
 | ------- | -------- | ---------------------------- |
-| payment | Collection order status change | [View details →](payment-webhook.md) |
-| payout | Payout order status change | [View details →](payout-webhook.md) |
+| Payment | Collection order status change | [View details →](payment-webhook.md) |
+| Qr-Payment | QR collection | [View details →](payment-webhook.md) |
+| Payout | Payout order status change | [View details →](payout-webhook.md) |
+| Qr-Payout | QR payout | [View details →](payout-webhook.md) |
 
 ## Response Handling
 
@@ -83,14 +85,14 @@ def handle_webhook():
     timestamp = request.headers.get('BlockATM-Request-Time')
     event_type = request.headers.get('BlockATM-Event')
 
-    # Verify request
-    if not verify_request(signature, timestamp, request.data):
+    # Verify by sorting JSON fields; see verification.md
+    if not verify_request(signature, timestamp, request.json):
         return "Invalid request", 401
 
-    # Handle event
-    if event_type == 'payment':
+    # Event type is in the header, not the body
+    if event_type in ('Payment', 'Qr-Payment'):
         handle_payment(request.json)
-    elif event_type == 'payout':
+    elif event_type in ('Payout', 'Qr-Payout'):
         handle_payout(request.json)
 
     return "OK", 200
@@ -104,7 +106,7 @@ def handle_webhook():
 1. **Use HTTPS**: Ensure your Webhook URL uses HTTPS protocol
 2. **Return HTTP 200**: Server must return HTTP 200 to confirm receipt
 3. **Idempotent Processing**: The same event may be received multiple times, ensure processing logic is idempotent
-4. **Retry Mechanism**: If delivery fails, BlockATM will retry 5 times within 24 hours
+4. **Retry Mechanism**: Failed deliveries go to a retry queue and are sent again by a scheduled job, up to 6 times by default
 {% endhint %}
 
 ## Next Steps

@@ -6,15 +6,17 @@ When collection order status changes, BlockATM sends notifications via Webhook. 
 
 | Status | Description | Trigger Scenario |
 |--------|------|----------|
-| **PENDING** | Order reached blockchain confirmation | User transaction confirmed on blockchain, waiting for final processing |
-| **SUCCESS** | Payment confirmed successful | User completed payment, amount received |
-| **EXPIRED** | Order timed out without completing payment | User did not complete payment within specified time |
-| **CANCELLED** | User cancelled payment | User actively cancelled payment process |
+| **WAITING_PAYMENT** | Waiting for payment | Order created, waiting for the user to pay |
+| **PENDING** | Waiting for blockchain confirmation | Transaction broadcast, waiting for confirmations |
+| **SUCCESS** | Payment successful | Funds received |
+| **EXPIRED** | Timed out or payment failed | Payment not completed in time |
+| **CANCELLED** | Cancelled | User cancelled |
 
 ## Event Payload Example
 
 ```json
 {
+  "orderType": 1,
   "custNo": "CustNo_00240101",
   "orderNo": "OrderNo_202504010023",
   "id": 8210003616,
@@ -25,7 +27,9 @@ When collection order status changes, BlockATM sends notifications via Webhook. 
   "network": "Ethereum",
   "chainId": "1",
   "fromAddress": "0xa9e358e33a57e67c9b84618a52f0194c345c8e35",
-  "cashierId": 86100021
+  "toAddress": "0xbBb...",
+  "cashierId": 86100021,
+  "blockTime": 1693212861016
 }
 ```
 
@@ -42,10 +46,13 @@ When collection order status changes, BlockATM sends notifications via Webhook. 
 | network | String | Network name, used to describe the network where this transaction occurred. Recommend using chainId to uniquely identify the chain | Ethereum, TRON, Arbitrum |
 | symbol | String | Token identifier paid by user, such as USDT, USDC, etc. | USDT |
 | txId | String | Transaction hash on blockchain, you can view transaction details on the corresponding block explorer | 0x7614a9840d9422feaef4671e0ee98dd7092ebcba6e41076285f99d0b2b0de5fe |
-| orderType | Integer | Order type, 1 means smart contract payment (wallet connect), 2 means QR code payment (scan), 3 means contract address direct transfer | 1 |
-| status | String | Order status, PENDING means pending, SUCCESS means success, EXPIRED means expired, CANCELLED means cancelled | SUCCESS |
-| fromAddress | String | User's wallet address, empty string if user has not paid yet | 0xa9e358E33a57E67c9B84618a52f0194C345C8e35 |
-| blockTime | Long | Timestamp (milliseconds) of order on blockchain, time when transaction was recorded on blockchain | 1693212861016 |
+| orderType | Integer | Payment method: 1 wallet connect, 2 QR | 1 |
+| status | String | Order status: WAITING_PAYMENT, PENDING, SUCCESS, EXPIRED, CANCELLED | SUCCESS |
+| fromAddress | String | Payer wallet address; may be empty before payment | 0xa9e358E33a57E67c9B84618a52f0194C345C8e35 |
+| toAddress | String | Receiving address | 0xbBb... |
+| createTime | Long | Order submit time (ms) | 1693212861016 |
+| blockTime | Long | On-chain block time (ms) | 1693212861016 |
+| certificateAmount | String | Collateral certificate amount, if any | 2000.00 |
 
 ## Order Status Flow
 

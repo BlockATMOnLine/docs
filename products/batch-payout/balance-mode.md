@@ -57,18 +57,13 @@ Deposit amount: your desired pre-deposit amount
 ```json
 POST /order/api/v2/payout/order
 {
-  "contractId": "Contract ID",
-  "orderNo": "Merchant order number",
-  "recipient": "User wallet address",
-  "amount": "100",
-  "symbol": "USDT",
-  "payoutType": 1
+  "custNo": "Customer ID",
+  "bizOrderNo": "Business order number",
+  "toAddress": "User wallet address",
+  "amount": 100,
+  "symbol": "USDT"
 }
 ```
-
-| Field      | Description         |
-| ---------- | ------------------- |
-| payoutType | 1 = Balance Payment |
 
 ### 4. Execute Payout
 

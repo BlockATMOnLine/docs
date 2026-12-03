@@ -1,55 +1,90 @@
 # Signature Authentication
 
-BlockATM API uses HMAC-SHA256 for request signatures to ensure authenticity and integrity of requests.
+BlockATM Open API identifies the caller with an API Key. Some endpoints also require an HMAC-SHA256 request signature.
 
 ## Authentication Parameters
 
 | Header | Description | Required |
 |--------|------|------|
-| BlockATM-API-Key | API Key | Yes |
-| BlockATM-Request-Time | Request timestamp (milliseconds) | Required for signed APIs |
-| BlockATM-Signature-V2 | HMAC-SHA256 signature | Required for signed APIs |
-| BlockATM-Rec_Window | Request validity window (milliseconds) | No (default 30000) |
+| BlockATM-API-Key | API Key | Required for authenticated APIs |
+| BlockATM-Request-Time | Request timestamp (Unix milliseconds) | Required for signed APIs |
+| BlockATM-Signature-V2 | HMAC-SHA256 signature (lowercase hex) | Required for signed APIs |
+| BlockATM-Rec_Window | Request validity window (milliseconds) | No |
 
 {% hint style="info" %}
-**Get Keys**: Get API Key and Secret Key in BlockATM admin dashboard "Cashier" → "Integration".
+**Get Keys**:
+
+- Collection and cashier APIs: admin dashboard **Cashier → Integration**
+- Payout APIs: admin dashboard **Payout Contract → Integration**. The payout contract is identified by this API Key; do not send a contract ID in the request
 {% endhint %}
+
+## Which APIs Require Signature
+
+| API | Auth |
+|------|----------|
+| `GET /admin/api/v2/pub/allNetworks` | Public, no API Key |
+| `GET /admin/api/v2/pub/symbolList` | Public, no API Key |
+| `GET /admin/api/v2/pub/cashier/info` | API Key only |
+| `GET /order/api/v2/payorder/detail` | API Key only |
+| `POST /order/api/v2/payout/order` | API Key + HMAC |
+| `GET /order/api/v2/payout/detail` | API Key + HMAC |
+
+Signed APIs must send both `BlockATM-Request-Time` and `BlockATM-Signature-V2`.
 
 ## Signature Algorithm
 
-### Step 1: Concatenate Parameter String
+HMAC-SHA256 over the canonical string. Output is **lowercase hex**. Do **not** URL-encode parameter values.
 
-Sort request parameters (JSON body) by key in ASCII ascending order, concatenate as `key=value` format, separated by `&`.
+### POST (JSON Body)
 
-**Original Request Example:**
+1. Parse JSON. Skip `null` fields.
+2. Sort keys by ASCII and join as `key=value` with `&`. Current Open API bodies are flat.
+3. Append `&time=` + `BlockATM-Request-Time`. If there are no params, the string is `time={timestamp}`.
+
+**Example body:**
+
 ```json
 {
-  "custNo": "86000123",
-  "orderNo": "202504001399",
-  "lang": "zh-CN"
+  "custNo": "CUST_001",
+  "bizOrderNo": "BIZ_20250401_001",
+  "toAddress": "TR7NHqjeK692FJNHQpJd7cY8x",
+  "symbol": "USDT",
+  "amount": 100.5,
+  "remark": null
 }
 ```
 
-**After Processing:**
-```
-custNo=86000123&lang=zh-CN&orderNo=202504001399
-```
-
-### Step 2: Concatenate Timestamp
-
-Append timestamp to the end of parameter string:
+**String to sign (`remark` skipped):**
 
 ```
-custNo=86000123&lang=zh-CN&orderNo=202504001399&time=1742723373000
+amount=100.5&bizOrderNo=BIZ_20250401_001&custNo=CUST_001&symbol=USDT&toAddress=TR7NHqjeK692FJNHQpJd7cY8x&time=1742723373000
 ```
 
-### Step 3: Calculate HMAC-SHA256
+### GET (Query)
 
-Use Secret Key to calculate HMAC-SHA256 signature on the concatenated string:
+Use query `key=value` pairs, then append `&time=`.
+
+For `GET /order/api/v2/payout/detail?bizOrderNo=BIZ_20250401_001`:
 
 ```
-HMAC-SHA256(secretKey, payload)
+bizOrderNo=BIZ_20250401_001&time=1742723373000
 ```
+
+### HMAC-SHA256
+
+```
+HMAC-SHA256(secretKey, payload) → lowercase hex
+```
+
+## Time Window
+
+| Requirement | Description |
+|------|------|
+| Timestamp format | Unix milliseconds |
+| Default validity | **5000 ms** |
+| Rec_Window | Applied only when the value is **greater than 5000**; otherwise 5000 is used |
+
+Expired requests return `API_000001`.
 
 ## Multi-language Examples
 
@@ -59,41 +94,39 @@ HMAC-SHA256(secretKey, payload)
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class BlockATMSigner {
 
     public static String generateSignature(Map<String, String> params, long timestamp, String secretKey)
-        throws NoSuchAlgorithmException, InvalidKeyException {
-
-        // Step 1: Sort parameters by ASCII
-        Map<String, String> sortedMap = new TreeMap<>(params);
-        List<String> paramList = new ArrayList<>();
-        for (Map.Entry<String, String> entry : sortedMap.entrySet()) {
-            paramList.add(entry.getKey() + "=" + entry.getValue());
+            throws Exception {
+        Map<String, String> sorted = new TreeMap<>();
+        if (params != null) {
+            for (Map.Entry<String, String> e : params.entrySet()) {
+                if (e.getValue() != null && !e.getValue().isEmpty() && !"null".equals(e.getValue())) {
+                    sorted.put(e.getKey(), e.getValue());
+                }
+            }
         }
-        String sortedParams = String.join("&", paramList);
+        List<String> parts = new ArrayList<>();
+        for (Map.Entry<String, String> e : sorted.entrySet()) {
+            parts.add(e.getKey() + "=" + e.getValue());
+        }
+        String payload = parts.isEmpty()
+                ? "time=" + timestamp
+                : String.join("&", parts) + "&time=" + timestamp;
 
-        // Step 2: Concatenate timestamp
-        String payload = sortedParams + "&time=" + timestamp;
-
-        // Step 3: Calculate HMAC-SHA256
-        Mac sha256Hmac = Mac.getInstance("HmacSHA256");
-        SecretKeySpec secretKeySpec = new SecretKeySpec(
-            secretKey.getBytes(StandardCharsets.UTF_8),
-            "HmacSHA256"
-        );
-        sha256Hmac.init(secretKeySpec);
-        byte[] hash = sha256Hmac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
-
-        // Convert to hex string
-        StringBuilder signature = new StringBuilder();
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+        byte[] hash = mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+        StringBuilder hex = new StringBuilder();
         for (byte b : hash) {
-            signature.append(String.format("%02x", b));
+            hex.append(String.format("%02x", b));
         }
-        return signature.toString();
+        return hex.toString();
     }
 }
 ```
@@ -103,24 +136,21 @@ public class BlockATMSigner {
 ```python
 import hmac
 import hashlib
-from urllib.parse import urlencode
 
 def generate_signature(params: dict, timestamp: int, secret_key: str) -> str:
-    # Step 1: Sort by key
-    sorted_params = sorted(params.items())
-    query_string = urlencode(sorted_params)
-
-    # Step 2: Concatenate timestamp
-    payload = f"{query_string}&time={timestamp}"
-
-    # Step 3: Calculate HMAC-SHA256
-    signature = hmac.new(
-        secret_key.encode('utf-8'),
-        payload.encode('utf-8'),
-        hashlib.sha256
+    items = []
+    for key in sorted(params.keys()):
+        value = params[key]
+        if value is None or value == "" or value == "null":
+            continue
+        items.append(f"{key}={value}")
+    payload = "&".join(items)
+    payload = f"{payload}&time={timestamp}" if payload else f"time={timestamp}"
+    return hmac.new(
+        secret_key.encode("utf-8"),
+        payload.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
-
-    return signature
 ```
 {% endtab %}
 
@@ -138,27 +168,28 @@ import (
 )
 
 func generateSignature(params map[string]string, timestamp int64, secretKey string) string {
-    // Step 1: Sort by key
     keys := make([]string, 0, len(params))
-    for k := range params {
+    for k, v := range params {
+        if v == "" || v == "null" {
+            continue
+        }
         keys = append(keys, k)
     }
     sort.Strings(keys)
 
-    // Concatenate
-    var queryParts []string
+    var parts []string
     for _, k := range keys {
-        queryParts = append(queryParts, fmt.Sprintf("%s=%s", k, params[k]))
+        parts = append(parts, fmt.Sprintf("%s=%s", k, params[k]))
     }
-    queryString := strings.Join(queryParts, "&")
+    payload := strings.Join(parts, "&")
+    if payload == "" {
+        payload = fmt.Sprintf("time=%d", timestamp)
+    } else {
+        payload = fmt.Sprintf("%s&time=%d", payload, timestamp)
+    }
 
-    // Step 2: Concatenate timestamp
-    payload := fmt.Sprintf("%s&time=%d", queryString, timestamp)
-
-    // Step 3: Calculate HMAC-SHA256
     h := hmac.New(sha256.New, []byte(secretKey))
     h.Write([]byte(payload))
-
     return hex.EncodeToString(h.Sum(nil))
 }
 ```
@@ -167,38 +198,31 @@ func generateSignature(params map[string]string, timestamp int64, secretKey stri
 {% tab title="PHP" %}
 ```php
 function generateSignature(array $params, int $timestamp, string $secretKey): string {
-    // Step 1: Sort by key
     ksort($params);
-    $queryString = http_build_query($params);
-
-    // Step 2: Concatenate timestamp
-    $payload = $queryString . "&time=" . $timestamp;
-
-    // Step 3: Calculate HMAC-SHA256
-    $signature = hash_hmac('sha256', $payload, $secretKey);
-
-    return $signature;
+    $parts = [];
+    foreach ($params as $key => $value) {
+        if ($value === null || $value === '' || $value === 'null') {
+            continue;
+        }
+        $parts[] = $key . '=' . $value;
+    }
+    $payload = implode('&', $parts);
+    $payload = $payload === '' ? 'time=' . $timestamp : $payload . '&time=' . $timestamp;
+    return hash_hmac('sha256', $payload, $secretKey);
 }
 ```
 {% endtab %}
 {% endtabs %}
 
-## Signature Verification
-
-{% hint style="warning" %}
-**Important**: Signature verification failure is usually caused by:
-- Incorrect parameter concatenation order (not sorted by ASCII)
-- Incorrect timestamp format (should be milliseconds)
-- Incorrect Secret Key
-- Missing or extra parameters
+{% hint style="danger" %}
+Do not use `urllib.parse.urlencode` or `http_build_query`. They URL-encode values and the signature will not match.
 {% endhint %}
 
-## Timestamp Requirements
+## Common Signature Failures
 
-| Requirement | Description |
-|------|------|
-| Format | Unix millisecond timestamp |
-| Validity | Default 30 seconds (can be modified via Rec_Window) |
-| Timezone | UTC recommended |
-
-**Example**: `1742723373000` represents `2025-03-23 10:29:33 UTC`
+- Keys not sorted by ASCII
+- Values were URL-encoded
+- `null` fields were included
+- Timestamp is not milliseconds, or it exceeded the 5000 ms window without a larger `BlockATM-Rec_Window`
+- Wrong Secret Key, or a cashier key was used to sign a payout API
+- GET payout detail did not include `bizOrderNo` in the signed string

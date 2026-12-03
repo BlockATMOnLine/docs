@@ -57,10 +57,7 @@ Actual available allowance: 3000 USDT
 
 Yes, batch payout is supported.
 
-**Batch Endpoint**:
-```
-POST /order/api/v2/payout/batch
-```
+There is no public batch-create API. Create orders by calling `POST /order/api/v2/payout/order` repeatedly, or upload an Excel file in the admin dashboard.
 
 **Limitations**:
 - Single order amount cannot be 0

@@ -47,19 +47,20 @@ If problem persists, contact technical support.
 {% endstepper %}
 
 {% hint style="info" %}
-**Retry Mechanism**: BlockATM will retry within 24 hours. Please ensure your processing logic is idempotent.
+**Retry Mechanism**: Failed deliveries go to a retry queue and are sent again by a scheduled job, up to 6 times by default. Keep handlers idempotent.
 {% endhint %}
 
 ## How to solve signature verification failure?
 
 Common causes:
 
-| Cause           | Solution                                 |
+| Cause | Solution |
 | --------------- | ---------------------------------------- |
-| Sorting error   | Sort parameters in ASCII ascending order |
-| Timestamp error | Use millisecond timestamp                |
-| Key error       | Check Secret Key                         |
-| Encoding error  | Use UTF-8 encoding                       |
+| Sorting error | Sort parameters in ASCII ascending order |
+| URL encoding | Do not use `urlencode` / `http_build_query`; join as raw `key=value` |
+| Timestamp error | Use millisecond timestamp; default window is 5 seconds, send a larger `BlockATM-Rec_Window` if needed |
+| Key error | Use cashier key for collection APIs and payout-contract key for payout APIs |
+| Encoding error | Use UTF-8 |
 
 [View signature generation examples →](../integration/open-api/authentication.md)
 
@@ -90,10 +91,10 @@ Indicates request exceeds rate limit.
 ```bash
 curl -X POST https://test-open.blockatm.net/order/api/v2/payout/order \
   -H "Content-Type: application/json" \
-  -H "BlockATM-api-Key: YOUR_API_KEY" \
+  -H "BlockATM-API-Key: YOUR_API_KEY" \
   -H "BlockATM-Request-Time: 1742725435000" \
   -H "BlockATM-Signature-V2: YOUR_SIGNATURE" \
-  -d '{"contractId":"xxx","orderNo":"xxx",...}'
+  -d '{"custNo":"CUST_001","bizOrderNo":"BIZ_001","toAddress":"0x...","symbol":"USDT","amount":100}'
 ```
 {% endtab %}
 

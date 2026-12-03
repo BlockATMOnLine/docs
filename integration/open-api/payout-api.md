@@ -1,6 +1,6 @@
 # Payout API
 
-Payout API documentation.
+Payout API documentation. The contract is identified by the API Key; do not send a contract ID in the request body.
 
 ## Create Payout Order
 
@@ -13,55 +13,63 @@ POST /order/api/v2/payout/order
 ```
 
 {% hint style="warning" %}
-**Signature Required**: This API requires signature authentication.
+**Signature Required**: This API requires signature authentication. The contract ID is determined by the payout contract bound to the API Key. Do not send `contractId` in the request body.
 {% endhint %}
 
 ### Request Parameters
 
 | Parameter | Type | Required | Description |
 |------|------|------|------|
-| contractId | String | Yes | Payout contract ID |
-| orderNo | String | Yes | Merchant order number (recommended unique) |
-| recipient | String | Yes | Recipient address |
-| amount | String | Yes | Payout amount |
-| symbol | String | Yes | Token symbol (USDT/USDC) |
-| payoutType | Integer | No | Payment type: 1=balance, 2=allowance, default 1 |
-| fromAddress | String | Required for allowance mode | Authorization address |
-| remark | String | No | Remark |
+| custNo | String | Yes | Customer ID, max 100 |
+| bizOrderNo | String | Yes | Business order number, max 100, unique per contract |
+| toAddress | String | Yes | Recipient address, max 100 |
+| symbol | String | Yes | Token symbol, e.g. USDT, USDC |
+| amount | Number | Yes | Payout amount |
+| remark | String | No | Remark, max 100 |
+| authorizerAddress | String | No | Authorizer wallet address (allowance payout), max 100 |
 
 ### Request Example
 
 ```json
 {
-  "contractId": "CONTRACT_001",
-  "orderNo": "PAYOUT_20250401_001",
-  "recipient": "TR7NHqjeK692FJNHQpJd7cY8x",
-  "amount": "100.00",
+  "custNo": "CUST_001",
+  "bizOrderNo": "BIZ_20250401_001",
+  "toAddress": "TR7NHqjeK692FJNHQpJd7cY8x",
   "symbol": "USDT",
-  "payoutType": 1,
+  "amount": 100.50,
   "remark": "User withdrawal"
 }
 ```
 
-### Response Parameters
+For allowance payout, also pass `authorizerAddress`:
 
-| Parameter | Type | Description |
-|------|------|------|
-| orderNo | String | Order number |
-| orderId | String | Order ID |
-| status | String | Order status |
-| createTime | Long | Create time |
+```json
+{
+  "custNo": "CUST_001",
+  "bizOrderNo": "BIZ_20250401_002",
+  "toAddress": "TR7NHqjeK692FJNHQpJd7cY8x",
+  "symbol": "USDT",
+  "amount": 100.50,
+  "authorizerAddress": "TXYZabcdefghijklmnopqrstuvwxyz1234"
+}
+```
 
-### Order Status
+### Response Example
 
-| Status | Description |
-|--------|------|
-| SUCCESS | Payout successful |
-| REFUSE | Payout refused |
+On success, `data` is empty. Use `code` `"200"` to determine the result.
 
-## Query Payout Order
+```json
+{
+  "code": "200",
+  "message": "请求成功",
+  "trace": "",
+  "data": null
+}
+```
 
-Query payout order details.
+## Query Payout Order Details
+
+Query payout order details by business order number.
 
 ### Request
 
@@ -69,78 +77,83 @@ Query payout order details.
 GET /order/api/v2/payout/detail
 ```
 
-### Request Parameters
-
-| Parameter | Type | Required | Description |
-|------|------|------|------|
-| orderNo | String | Yes | Merchant order number |
-
-### Response Parameters
-
-| Parameter | Type | Description |
-|------|------|------|
-| orderNo | String | Order number |
-| contractId | String | Contract ID |
-| recipient | String | Recipient address |
-| amount | String | Payout amount |
-| symbol | String | Token symbol |
-| payoutType | Integer | Payment type |
-| txId | String | Blockchain transaction hash |
-| status | String | Order status |
-| fee | String | Fee |
-| gasAmount | String | Gas consumption |
-| createTime | Long | Create time |
-| updateTime | Long | Update time |
-
-## Batch Create Payout Orders
-
-Batch create payout orders.
-
-### Request
-
-```
-POST /order/api/v2/payout/batch
-```
+{% hint style="warning" %}
+**Signature Required**: This API requires HMAC signature. Sign the query string, for example `bizOrderNo=BIZ_20250401_001&time={timestamp}`. You can only query orders under the contract bound to the current API Key.
+{% endhint %}
 
 ### Request Parameters
 
+Query parameter:
+
 | Parameter | Type | Required | Description |
 |------|------|------|------|
-| contractId | String | Yes | Payout contract ID |
-| orders | Array | Yes | Order list |
-| orders[].orderNo | String | Yes | Merchant order number |
-| orders[].recipient | String | Yes | Recipient address |
-| orders[].amount | String | Yes | Payout amount |
-| orders[].symbol | String | Yes | Token symbol |
-| payoutType | Integer | No | Payment type |
+| bizOrderNo | String | Yes | Business order number |
 
 ### Request Example
 
-```json
-{
-  "contractId": "CONTRACT_001",
-  "payoutType": 1,
-  "orders": [
-    {
-      "orderNo": "PAYOUT_001",
-      "recipient": "TR7NHqjeK692FJNHQpJd7cY8x",
-      "amount": "50.00",
-      "symbol": "USDT"
-    },
-    {
-      "orderNo": "PAYOUT_002",
-      "recipient": "TR7NHqjeK692FJNHQpJd7cY8x",
-      "amount": "30.00",
-      "symbol": "USDT"
-    }
-  ]
-}
+```
+GET /order/api/v2/payout/detail?bizOrderNo=BIZ_20250401_001
 ```
 
 ### Response Parameters
 
+`data` fields:
+
 | Parameter | Type | Description |
 |------|------|------|
-| successCount | Integer | Success count |
-| failCount | Integer | Fail count |
-| orders | Array | Order result list |
+| bizOrderNo | String | Business order number |
+| contractId | Number | Contract ID |
+| custNo | String | Customer ID |
+| toAddress | String | Recipient address |
+| network | String | Network |
+| symbol | String | Token symbol |
+| amount | Number | Order amount |
+| fee | Number | Fee |
+| gasAmount | Number | Network fee |
+| status | String | Order status, see table below |
+| blockTime | Number | On-chain block time (timestamp) |
+| txId | String | Blockchain transaction hash |
+| platOrderNo | String | Platform order number |
+| collateralOrder | Boolean | Whether this is a collateral order |
+| authorizerAddress | String | Authorizer wallet address |
+
+### Response Example
+
+```json
+{
+  "code": "200",
+  "message": "请求成功",
+  "trace": "",
+  "data": {
+    "bizOrderNo": "BIZ_20250401_001",
+    "contractId": 200910,
+    "custNo": "CUST_001",
+    "toAddress": "TR7NHqjeK692FJNHQpJd7cY8x",
+    "network": "TRON",
+    "symbol": "USDT",
+    "amount": 100.50,
+    "fee": 1,
+    "gasAmount": 0,
+    "status": "SUCCESS",
+    "blockTime": 1742725435000,
+    "txId": "abc123...",
+    "platOrderNo": "PO20250401001",
+    "collateralOrder": false,
+    "authorizerAddress": null
+  }
+}
+```
+
+### Order Status
+
+| Status | Description |
+|--------|------|
+| WAIT_AUDIT | Pending review |
+| WAIT_VERIFY | Pending verification |
+| WAIT_PAY | Pending payment / pending confirmation |
+| WAIT_EXCUTE | Pending execution |
+| SUCCESS | Payout successful |
+| REFUSE | Refused / review failed / finance rejected |
+| CANCELED | Canceled |
+| VERIFY_FAIL | Verification failed |
+| FAIL | Payment failed |

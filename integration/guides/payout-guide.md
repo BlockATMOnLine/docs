@@ -66,13 +66,11 @@ await tokenContract.methods.approve(
 ```json
 POST /order/api/v2/payout/order
 {
-  "contractId": "CONTRACT_ID",
-  "orderNo": "PAYOUT_001",
-  "recipient": "0x...",  // Recipient address
-  "amount": "100",
-  "symbol": "USDT",
-  "payoutType": 1,  // 1=balance, 2=allowance
-  "sign": "..."
+  "custNo": "CUST_001",
+  "bizOrderNo": "PAYOUT_001",
+  "toAddress": "0x...",
+  "amount": 100,
+  "symbol": "USDT"
 }
 ```
 
@@ -126,12 +124,11 @@ Newly submitted payout order status is "Pending Payment", will complete within 2
 
 ```json
 {
-  "contractId": "CONTRACT_ID",
-  "orderNo": "PAYOUT_001",
-  "recipient": "0x...",
-  "amount": "100",
-  "symbol": "USDT",
-  "payoutType": 1
+  "custNo": "CUST_001",
+  "bizOrderNo": "PAYOUT_001",
+  "toAddress": "0x...",
+  "amount": 100,
+  "symbol": "USDT"
 }
 ```
 
@@ -139,13 +136,12 @@ Newly submitted payout order status is "Pending Payment", will complete within 2
 
 ```json
 {
-  "contractId": "CONTRACT_ID",
-  "orderNo": "PAYOUT_001",
-  "recipient": "0x...",
-  "amount": "100",
+  "custNo": "CUST_001",
+  "bizOrderNo": "PAYOUT_001",
+  "toAddress": "0x...",
+  "amount": 100,
   "symbol": "USDT",
-  "payoutType": 2,
-  "fromAddress": "0x..."  // Authorization address
+  "authorizerAddress": "0x..."
 }
 ```
 

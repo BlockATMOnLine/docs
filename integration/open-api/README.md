@@ -60,23 +60,24 @@ graph TB
 
 ### Config APIs
 
-| API                                  | Method                         | Description |
+| API | Method | Description |
 | ------------------------------------ | ------------------------------ | ----------- |
-| `GET /admin/api/v2/pub/allNetworks`  | Get supported network list     |             |
-| `GET /admin/api/v2/pub/cashier/info` | Get cashier configuration info |             |
+| `GET /admin/api/v2/pub/allNetworks` | Get supported network list (public) | |
+| `GET /admin/api/v2/pub/symbolList` | Get supported token list (public) | |
+| `GET /admin/api/v2/pub/cashier/info` | Get cashier configuration (API Key) | |
 
 ### Collection APIs
 
-| API                                 | Method                         | Description |
+| API | Method | Description |
 | ----------------------------------- | ------------------------------ | ----------- |
-| `GET /order/api/v2/payorder/detail` | Query collection order details |             |
+| `GET /order/api/v2/payorder/detail` | Query collection order details (API Key) | |
 
 ### Payout APIs
 
-| API                               | Method                                   | Description |
+| API | Method | Description |
 | --------------------------------- | ---------------------------------------- | ----------- |
-| `POST /order/api/v2/payout/order` | Create payout order (requires signature) |             |
-| `GET /order/api/v2/payout/detail` | Query payout order details               |             |
+| `POST /order/api/v2/payout/order` | Create payout order (requires signature) | |
+| `GET /order/api/v2/payout/detail` | Query payout order details (requires signature) | |
 
 ## Quick Start
 
