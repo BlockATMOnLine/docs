@@ -85,11 +85,11 @@ graph LR
 ```json
 POST /order/api/v2/payout/order
 {
-  "contractId": "合约ID",
-  "orderNo": "商户订单号",
-  "recipient": "用户钱包地址",
-  "amount": "100",
-  "symbol": "USDT",
+  "custNo": "客户ID",
+  "bizOrderNo": "业务订单号",
+  "toAddress": "用户钱包地址",
+  "amount": 100,
+  "symbol": "USDT"
 }
 ```
 
@@ -100,10 +100,7 @@ POST /order/api/v2/payout/order
 * 余额支付：从合约余额中扣除相应金额。
 * 授权支付：利用已授权额度，直接从商户授权钱包中扣除相应金额。
 
-| 字段         | 说明                  |
-| ---------- | ------------------- |
-| payoutType | 1 = 余额支付 （从合约余额扣除）  |
-|            | 2 = 授权支付（从商户授权钱包扣除） |
+余额模式创建订单时不传 `authorizerAddress`；授权模式传入 `authorizerAddress` 指定授权钱包。
 
 #### 余额付币窗口
 

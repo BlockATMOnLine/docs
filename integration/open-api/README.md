@@ -60,23 +60,24 @@ graph TB
 
 ### 配置接口
 
-| 接口                                   | 方法        | 说明 |
-| ------------------------------------ | --------- | -- |
-| `GET /admin/api/v2/pub/allNetworks`  | 获取支持的网络列表 |    |
-| `GET /admin/api/v2/pub/cashier/info` | 获取收银台配置信息 |    |
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| `GET /admin/api/v2/pub/allNetworks` | 获取支持的网络列表（公开） | |
+| `GET /admin/api/v2/pub/symbolList` | 获取支持的代币列表（公开） | |
+| `GET /admin/api/v2/pub/cashier/info` | 获取收银台配置（需 API Key） | |
 
 ### 收款接口
 
-| 接口                                  | 方法       | 说明 |
-| ----------------------------------- | -------- | -- |
-| `GET /order/api/v2/payorder/detail` | 查询收款订单详情 |    |
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| `GET /order/api/v2/payorder/detail` | 查询收款订单详情（需 API Key） | |
 
 ### 付币接口
 
-| 接口                                | 方法          | 说明 |
-| --------------------------------- | ----------- | -- |
-| `POST /order/api/v2/payout/order` | 创建付币订单（需签名） |    |
-| `GET /order/api/v2/payout/detail` | 查询付币订单详情    |    |
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| `POST /order/api/v2/payout/order` | 创建付币订单（需签名） | |
+| `GET /order/api/v2/payout/detail` | 查询付币订单详情（需签名） | |
 
 ## 快速开始
 

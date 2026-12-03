@@ -6,15 +6,17 @@
 
 | 状态名 | 说明 | 触发场景 |
 |--------|------|----------|
-| **PENDING** | 订单已到达区块链确认数 | 用户的交易已被区块链确认，等待最终处理 |
-| **SUCCESS** | 支付已确认成功 | 用户完成支付，金额已到账 |
-| **EXPIRED** | 订单超时未完成支付 | 用户未在规定时间内完成支付 |
-| **CANCELLED** | 用户取消支付 | 用户主动取消了支付流程 |
+| **WAITING_PAYMENT** | 待支付 | 订单已创建，等待用户付款 |
+| **PENDING** | 待区块链确认 | 交易已广播，等待区块确认 |
+| **SUCCESS** | 支付成功 | 金额已到账 |
+| **EXPIRED** | 超时或支付失败 | 未在规定时间内完成支付 |
+| **CANCELLED** | 已取消 | 用户主动取消 |
 
 ## 事件负载示例
 
 ```json
 {
+  "orderType": 1,
   "custNo": "CustNo_00240101",
   "orderNo": "OrderNo_202504010023",
   "id": 8210003616,
@@ -25,7 +27,9 @@
   "network": "Ethereum",
   "chainId": "1",
   "fromAddress": "0xa9e358e33a57e67c9b84618a52f0194c345c8e35",
-  "cashierId": 86100021
+  "toAddress": "0xbBb...",
+  "cashierId": 86100021,
+  "blockTime": 1693212861016
 }
 ```
 
@@ -42,10 +46,13 @@
 | network | String | 网络名称，用于描述本次交易订单发生的网络。建议使用 chainId 唯一标识对应的链 | Ethereum, TRON, Arbitrum |
 | symbol | String | 用户支付的代币标识符，如 USDT、USDC 等 | USDT |
 | txId | String | 区块链上的交易哈希，您可以在对应的区块浏览器上查看交易详情 | 0x7614a9840d9422feaef4671e0ee98dd7092ebcba6e41076285f99d0b2b0de5fe |
-| orderType | Integer | 订单类型，1 表示智能合约支付（钱包连接方式），2 表示二维码支付（扫码方式），3 表示合约地址直接转账 | 1 |
-| status | String | 订单状态，PENDING 表示待处理，SUCCESS 表示成功，EXPIRED 表示已过期，CANCELLED 表示已取消 | SUCCESS |
-| fromAddress | String | 支付用户的钱包地址，如果用户尚未支付则为空字符串 | 0xa9e358E33a57E67c9B84618a52f0194C345C8e35 |
-| blockTime | Long | 订单在区块链上的时间戳（毫秒），表示交易被区块链记录的时间 | 1693212861016 |
+| orderType | Integer | 支付方式：1 连接钱包，2 扫码支付 | 1 |
+| status | String | 订单状态：WAITING_PAYMENT、PENDING、SUCCESS、EXPIRED、CANCELLED | SUCCESS |
+| fromAddress | String | 支付用户的钱包地址，尚未支付时可能为空 | 0xa9e358E33a57E67c9B84618a52f0194C345C8e35 |
+| toAddress | String | 到账地址 | 0xbBb... |
+| createTime | Long | 订单提交时间（毫秒） | 1693212861016 |
+| blockTime | Long | 链上区块时间（毫秒） | 1693212861016 |
+| certificateAmount | String | 抵押凭证数量（如有） | 2000.00 |
 
 ## 订单状态流转
 

@@ -47,19 +47,20 @@
 {% endstepper %}
 
 {% hint style="info" %}
-**重试机制**：BlockATM 会在 24 小时内重试多次，请确保处理逻辑幂等。
+**重试机制**：投递失败会进入重试队列，由定时任务再次发送，默认最多 6 次。请确保处理逻辑幂等。
 {% endhint %}
 
 ## 签名验证失败怎么解决？
 
 常见原因：
 
-| 原因    | 解决方法           |
-| ----- | -------------- |
-| 排序错误  | 参数按 ASCII 升序排列 |
-| 时间戳错误 | 使用毫秒时间戳        |
-| 密钥错误  | 检查 Secret Key  |
-| 编码错误  | 使用 UTF-8 编码    |
+| 原因 | 解决方法 |
+|------|----------|
+| 排序错误 | 参数按 ASCII 升序排列 |
+| URL 编码 | 不要使用 `urlencode` / `http_build_query`，按 `key=value` 原样拼接 |
+| 时间戳错误 | 使用毫秒时间戳；默认窗口 5 秒，更大窗口需传 `BlockATM-Rec_Window` |
+| 密钥错误 | 收款用收银台 Key，付币用付币合约 Key |
+| 编码错误 | 使用 UTF-8 |
 
 [查看签名生成示例 →](../integration/open-api/authentication.md)
 
@@ -90,10 +91,10 @@
 ```bash
 curl -X POST https://test-open.blockatm.net/order/api/v2/payout/order \
   -H "Content-Type: application/json" \
-  -H "BlockATM-api-Key: YOUR_API_KEY" \
+  -H "BlockATM-API-Key: YOUR_API_KEY" \
   -H "BlockATM-Request-Time: 1742725435000" \
   -H "BlockATM-Signature-V2: YOUR_SIGNATURE" \
-  -d '{"contractId":"xxx","orderNo":"xxx",...}'
+  -d '{"custNo":"CUST_001","bizOrderNo":"BIZ_001","toAddress":"0x...","symbol":"USDT","amount":100}'
 ```
 {% endtab %}
 

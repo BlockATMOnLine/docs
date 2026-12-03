@@ -43,7 +43,7 @@ sequenceDiagram
 | Content-Type          | 内容类型           | application/json |
 | BlockATM-Signature-V2 | HMAC-SHA256 签名 | c3109d97...      |
 | BlockATM-Request-Time | Unix 时间戳（毫秒）   | 1743060268000    |
-| BlockATM-Event        | 事件类型           | payment / payout |
+| BlockATM-Event        | 事件类型           | Payment / Payout |
 
 ### 请求格式
 
@@ -65,10 +65,12 @@ BlockATM-Event: Payment
 
 ## 事件类型
 
-| 事件      | 说明       | 详细文档                         |
-| ------- | -------- | ---------------------------- |
-| payment | 收币订单状态变更 | [查看详情 →](payment-webhook.md) |
-| payout  | 付币订单状态变更 | [查看详情 →](payout-webhook.md)  |
+| 事件 | 说明 | 详细文档 |
+|------|------|----------|
+| Payment | 收币订单状态变更 | [查看详情 →](payment-webhook.md) |
+| Qr-Payment | 扫码收币 | [查看详情 →](payment-webhook.md) |
+| Payout | 付币订单状态变更 | [查看详情 →](payout-webhook.md) |
+| Qr-Payout | 扫码付币 | [查看详情 →](payout-webhook.md) |
 
 ## 响应处理
 
@@ -83,14 +85,14 @@ def handle_webhook():
     timestamp = request.headers.get('BlockATM-Request-Time')
     event_type = request.headers.get('BlockATM-Event')
     
-    # 验证请求
-    if not verify_request(signature, timestamp, request.data):
+    # 验证请求：按 JSON 字段排序后验签，见 verification.md
+    if not verify_request(signature, timestamp, request.json):
         return "Invalid request", 401
     
-    # 处理事件
-    if event_type == 'payment':
+    # 处理事件（事件类型在请求头，不在 body）
+    if event_type in ('Payment', 'Qr-Payment'):
         handle_payment(request.json)
-    elif event_type == 'payout':
+    elif event_type in ('Payout', 'Qr-Payout'):
         handle_payout(request.json)
         
     return "OK", 200
@@ -104,7 +106,7 @@ def handle_webhook():
 1. **使用 HTTPS**：确保您的 Webhook URL 使用 HTTPS 协议
 2. **返回 HTTP 200**：服务器必须返回 HTTP 200 确认收到请求
 3. **幂等处理**：同一事件可能收到多次通知，请确保处理逻辑幂等
-4. **重试机制**：如果投递失败，BlockATM 会在 24 小时内重试 5 次
+4. **重试机制**：投递失败会进入重试队列，由定时任务再次发送，默认最多 6 次
 {% endhint %}
 
 ## 下一步

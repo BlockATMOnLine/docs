@@ -55,10 +55,7 @@
 
 是的，支持批量付币。
 
-**批量接口**：
-```
-POST /order/api/v2/payout/batch
-```
+公开 API 没有批量创建接口，可通过多次调用 `POST /order/api/v2/payout/order` 创建订单，或在管理后台使用 Excel 批量上传。
 
 **限制**：
 - 单笔订单金额不能为 0

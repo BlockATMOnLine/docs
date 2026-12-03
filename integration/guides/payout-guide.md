@@ -70,13 +70,11 @@ await tokenContract.methods.approve(
 ```json
 POST /order/api/v2/payout/order
 {
-  "contractId": "CONTRACT_ID",
-  "orderNo": "PAYOUT_001",
-  "recipient": "0x...",  // 收款地址
-  "amount": "100",
-  "symbol": "USDT",
-  "payoutType": 1,  // 1=余额, 2=授权
-  "sign": "..."
+  "custNo": "CUST_001",
+  "bizOrderNo": "PAYOUT_001",
+  "toAddress": "0x...",
+  "amount": 100,
+  "symbol": "USDT"
 }
 ```
 
@@ -129,12 +127,11 @@ POST /order/api/v2/payout/order
 
 ```json
 {
-  "contractId": "CONTRACT_ID",
-  "orderNo": "PAYOUT_001",
-  "recipient": "0x...",
-  "amount": "100",
-  "symbol": "USDT",
-  "payoutType": 1
+  "custNo": "CUST_001",
+  "bizOrderNo": "PAYOUT_001",
+  "toAddress": "0x...",
+  "amount": 100,
+  "symbol": "USDT"
 }
 ```
 
@@ -142,13 +139,12 @@ POST /order/api/v2/payout/order
 
 ```json
 {
-  "contractId": "CONTRACT_ID",
-  "orderNo": "PAYOUT_001",
-  "recipient": "0x...",
-  "amount": "100",
+  "custNo": "CUST_001",
+  "bizOrderNo": "PAYOUT_001",
+  "toAddress": "0x...",
+  "amount": 100,
   "symbol": "USDT",
-  "payoutType": 2,
-  "fromAddress": "0x..."  // 授权地址
+  "authorizerAddress": "0x..."
 }
 ```
 
