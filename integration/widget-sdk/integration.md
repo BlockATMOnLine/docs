@@ -21,16 +21,30 @@ Import BlockATM SDK in your HTML page:
 {% tabs %}
 {% tab title="Production" %}
 ```html
-<script src="https://pay.blockatm.net/libs/v2/BlockATM.umd.js?apiKey=YOUR_API_KEY"></script>
+<script
+  src="https://pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js?apiKey=YOUR_API_KEY"
+  integrity="sha384-rw/J3AcCZVpJqLTpVmiqGndGhsU1GWF/V/9f1OW0wgNJMG/c/dwWuSr4D0x3+NfR"
+  crossorigin="anonymous"
+></script>
 ```
 {% endtab %}
 
 {% tab title="Test" %}
 ```html
-<script src="https://test-pay.blockatm.net/libs/v2/BlockATM.umd.js?apiKey=YOUR_API_KEY"></script>
+<script
+  src="https://test-pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js?apiKey=YOUR_API_KEY"
+  integrity="sha384-rw/J3AcCZVpJqLTpVmiqGndGhsU1GWF/V/9f1OW0wgNJMG/c/dwWuSr4D0x3+NfR"
+  crossorigin="anonymous"
+></script>
 ```
 {% endtab %}
 {% endtabs %}
+
+{% hint style="info" %}
+- `integrity` verifies that the SDK file has not been tampered with. If verification fails, the browser refuses to execute the script. Always use it together with `crossorigin="anonymous"`.
+- `2.0.1` is a fixed version. After publish, the file content is not overwritten. When upgrading later, update both the SDK URL and the matching `integrity` value. Replacing `apiKey` does not affect integrity verification.
+- The previous URL `/libs/v2/BlockATM.umd.js` remains available, but its content may change with upgrades. Do not configure a fixed `integrity` value for that URL.
+{% endhint %}
 
 ## Step 2: Add Container
 
@@ -97,7 +111,11 @@ You can get API Key in BlockATM admin dashboard:
 
   <div id="blockatm-container"></div>
 
-  <script src="https://pay.blockatm.net/libs/v2/BlockATM.umd.js?apiKey=YOUR_API_KEY"></script>
+  <script
+    src="https://pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js?apiKey=YOUR_API_KEY"
+    integrity="sha384-rw/J3AcCZVpJqLTpVmiqGndGhsU1GWF/V/9f1OW0wgNJMG/c/dwWuSr4D0x3+NfR"
+    crossorigin="anonymous"
+  ></script>
 
   <script>
     window.BlockATM.init(

@@ -13,8 +13,8 @@ Widget SDK is the fastest way to integrate BlockATM. You can embed a cryptocurre
 
 | Environment | URL |
 |------|-----|
-| Production | `https://pay.blockatm.net/libs/v2/BlockATM.umd.js` |
-| Test | `https://test-pay.blockatm.net/libs/v2/BlockATM.umd.js` |
+| Production | `https://pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js` |
+| Test | `https://test-pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js` |
 
 ## Integration Flow
 
