@@ -232,7 +232,11 @@ Create a new HTML file on your computer:
   <div id="blockatm-container"></div>
 
   <!-- Import BlockATM SDK -->
-  <script src="https://test-pay.blockatm.net/libs/v2/BlockATM.umd.js?apiKey=YOUR_API_KEY"></script>
+  <script
+    src="https://test-pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js?apiKey=YOUR_API_KEY"
+    integrity="sha384-rw/J3AcCZVpJqLTpVmiqGndGhsU1GWF/V/9f1OW0wgNJMG/c/dwWuSr4D0x3+NfR"
+    crossorigin="anonymous"
+  ></script>
 
   <script>
     // Replace with your actual values
