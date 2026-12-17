@@ -21,16 +21,30 @@ Widget SDK 是接入 BlockATM 最快速的方式，只需三步即可在您的�
 {% tabs %}
 {% tab title="生产环境" %}
 ```html
-<script src="https://pay.blockatm.net/libs/v2/BlockATM.umd.js?apiKey=YOUR_API_KEY"></script>
+<script
+  src="https://pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js?apiKey=YOUR_API_KEY"
+  integrity="sha384-rw/J3AcCZVpJqLTpVmiqGndGhsU1GWF/V/9f1OW0wgNJMG/c/dwWuSr4D0x3+NfR"
+  crossorigin="anonymous"
+></script>
 ```
 {% endtab %}
 
 {% tab title="测试环境" %}
 ```html
-<script src="https://test-pay.blockatm.net/libs/v2/BlockATM.umd.js?apiKey=YOUR_API_KEY"></script>
+<script
+  src="https://test-pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js?apiKey=YOUR_API_KEY"
+  integrity="sha384-rw/J3AcCZVpJqLTpVmiqGndGhsU1GWF/V/9f1OW0wgNJMG/c/dwWuSr4D0x3+NfR"
+  crossorigin="anonymous"
+></script>
 ```
 {% endtab %}
 {% endtabs %}
+
+{% hint style="info" %}
+- `integrity` 用于校验 SDK 文件是否被篡改，校验失败时浏览器会拒绝执行；请与 `crossorigin="anonymous"` 一起使用。
+- `2.0.1` 是固定版本，发布后文件内容不再覆盖。后续升级时，需要同时更新 SDK 版本地址和对应的 `integrity` 值。替换 `apiKey` 不影响完整性校验。
+- 原地址 `/libs/v2/BlockATM.umd.js` 继续保留，但内容可能随升级变化，不建议为该地址配置固定的 `integrity` 值。
+{% endhint %}
 
 ## 步骤 2：添加容器
 
@@ -97,7 +111,11 @@ window.BlockATM.init(
   
   <div id="blockatm-container"></div>
   
-  <script src="https://pay.blockatm.net/libs/v2/BlockATM.umd.js?apiKey=YOUR_API_KEY"></script>
+  <script
+    src="https://pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js?apiKey=YOUR_API_KEY"
+    integrity="sha384-rw/J3AcCZVpJqLTpVmiqGndGhsU1GWF/V/9f1OW0wgNJMG/c/dwWuSr4D0x3+NfR"
+    crossorigin="anonymous"
+  ></script>
   
   <script>
     window.BlockATM.init(

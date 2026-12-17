@@ -13,8 +13,8 @@ Widget SDK 是接入 BlockATM 最快速的方式，只需三步即可在您的�
 
 | 环境 | URL |
 |------|-----|
-| 生产环境 | `https://pay.blockatm.net/libs/v2/BlockATM.umd.js` |
-| 测试环境 | `https://test-pay.blockatm.net/libs/v2/BlockATM.umd.js` |
+| 生产环境 | `https://pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js` |
+| 测试环境 | `https://test-pay.blockatm.net/libs/v2/BlockATM.2.0.1.umd.js` |
 
 ## 集成流程
 
